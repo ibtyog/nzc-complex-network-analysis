@@ -6,7 +6,12 @@ from pathlib import Path
 import networkx as nx
 import numpy as np
 
-from complex_networks_laboratories.config import EDGES_CSV_PATH, NODES_CSV_PATH
+from complex_networks_laboratories.config import (
+    EDGES_CSV_PATH,
+    NODES_CSV_PATH,
+    STEAM_EDGES_CSV_PATH,
+    STEAM_NODES_CSV_PATH,
+)
 
 
 def load_graph(
@@ -115,5 +120,57 @@ def graph_from_incidence_matrix(incidence_matrix: np.ndarray) -> nx.Graph:
         elif len(endpoints) == 1:
             # Self-loop case, if present
             graph.add_edge(endpoints[0], endpoints[0])
+
+    return graph
+
+
+def load_steam_bundles_graph(
+    nodes_path: Path = STEAM_NODES_CSV_PATH,
+    edges_path: Path = STEAM_EDGES_CSV_PATH,
+) -> nx.Graph:
+    """Load the Steam bundles bipartite network into an undirected NetworkX graph.
+
+    Args:
+        nodes_path: Path to the CSV file containing bundle and item node records.
+        edges_path: Path to the CSV file containing bundle-item edge records.
+
+    Returns:
+        nx.Graph: Undirected bipartite graph where nodes have 'name' (str) and
+                  'is_bundle' (bool) attributes, and edges have
+                  'discounted_price' (float).
+
+    Raises:
+        FileNotFoundError: If nodes_path or edges_path does not exist.
+    """
+    if not nodes_path.is_file():
+        raise FileNotFoundError(f"Nodes file not found: {nodes_path}")
+    if not edges_path.is_file():
+        raise FileNotFoundError(f"Edges file not found: {edges_path}")
+
+    graph: nx.Graph = nx.Graph()
+
+    # Load node records (format: # index, is_bundle, ..., name, ..., _pos)
+    with open(nodes_path, newline="", encoding="utf-8") as f:
+        reader = csv.reader(f)
+        next(reader)  # Skip header row
+        for row in reader:
+            if not row:
+                continue
+            node_id = int(row[0])
+            is_bundle = bool(int(row[1]))
+            name = row[6]
+            graph.add_node(node_id, name=name, is_bundle=is_bundle)
+
+    # Load edge records (format: # source, target, discounted_price)
+    with open(edges_path, newline="", encoding="utf-8") as f:
+        reader = csv.reader(f)
+        next(reader)  # Skip header row
+        for row in reader:
+            if not row:
+                continue
+            u = int(row[0])
+            v = int(row[1])
+            discounted_price = float(row[2])
+            graph.add_edge(u, v, discounted_price=discounted_price)
 
     return graph
