@@ -8,7 +8,7 @@ from nltk import FreqDist, RegexpTokenizer, bigrams, pos_tag  # type: ignore[imp
 from nltk.corpus import stopwords, wordnet  # type: ignore[import-untyped]
 from nltk.stem import WordNetLemmatizer  # type: ignore[import-untyped]
 
-SAFETY_TOKENS: frozenset[str] = frozenset(
+COMMERCIAL_TOKENS: frozenset[str] = frozenset(
     {
         "ltd",
         "limited",
@@ -114,9 +114,9 @@ def classify_institution(tokens_lower: list[str], lemmas: list[str]) -> tuple[bo
     vocab = set(tokens_lower) | set(lemmas)
     name_bigrams = set(bigrams(lemmas))
     has_edu = bool(vocab & EDU_TOKENS) or ("institute", "technology") in name_bigrams
-    has_safety = bool(vocab & SAFETY_TOKENS)
+    has_commercial = bool(vocab & COMMERCIAL_TOKENS)
 
-    if has_safety:
+    if has_commercial:
         return False, has_edu, "other"
 
     if has_edu:

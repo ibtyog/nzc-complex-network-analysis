@@ -20,6 +20,7 @@ dependencies = [
   "matplotlib>=3.8",
   "networkx>=3",
   "nltk>=3.10.4",
+  "seaborn>=0.13.2",
   "typer>=0.12",
 ]
 scripts.complex-networks = "complex_networks_laboratories.cli:app"
